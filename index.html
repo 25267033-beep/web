@@ -1,2 +1,1468 @@
-drgdrgdrgdrgdrg
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aviation Duo Showcase | Putra & Kenzo - Pure HTML & CSS</title>
+    <!-- Google Fonts: Inter, Orbitron (Taktis Militer), JetBrains Mono (Radar/Boarding Pass) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
 
+    <style>
+        /* =====================================================================
+           1. RESET & VARIABEL WARNA DASAR
+           ===================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Sembunyikan Radio Button Asli (Pengontrol Tab Murni CSS) */
+        .tab-radio {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* =====================================================================
+           2. PEMBUNGKUS UTAMA & PERUBAHAN TEMA OTOMATIS VIA :checked
+           ===================================================================== */
+        .app-wrapper {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.6s ease, color 0.5s ease;
+            /* Default: Tema Komersial (Cornelius) */
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #dbeafe 100%);
+            color: #0f172a;
+        }
+
+        /* Saat Tab Kenzo dipilih -> Ubah seluruh halaman ke Tema Gelap TNI AU */
+        #tab-kenzo:checked ~ .app-wrapper {
+            background: radial-gradient(circle at top right, #2a0808 0%, #0a0a0a 55%, #111827 100%);
+            color: #f8fafc;
+        }
+
+        /* Saat Tab Bandingkan dipilih -> Gradasi Gabungan Biru & Merah */
+        #tab-compare:checked ~ .app-wrapper {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #fee2e2 100%);
+            color: #0f172a;
+        }
+
+        /* =====================================================================
+           3. ANIMASI ATMOSFER LATAR BELAKANG (AWAN VS RADAR TNI AU)
+           ===================================================================== */
+        @keyframes driftCloudSlow {
+            0% { transform: translateX(-120%); }
+            100% { transform: translateX(110vw); }
+        }
+        @keyframes driftCloudFast {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(110vw); }
+        }
+        @keyframes commercialFlyby {
+            0% { transform: translate(-15vw, 10px) rotate(-4deg); opacity: 0; }
+            10% { opacity: 0.35; }
+            90% { opacity: 0.35; }
+            100% { transform: translate(110vw, -45px) rotate(-4deg); opacity: 0; }
+        }
+        @keyframes radarSweep {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes scanlineMove {
+            0% { top: -5%; }
+            100% { top: 105%; }
+        }
+        @keyframes pulseBlink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.85); }
+        }
+
+        /* Lapisan Atmosfer Komersial (Awan & Pesawat Melintas) */
+        .atmosphere-commercial {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+            background-image: radial-gradient(rgba(2, 132, 199, 0.14) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            transition: opacity 0.5s ease;
+        }
+
+        .cloud-svg {
+            position: absolute;
+            left: 0;
+            color: rgba(255, 255, 255, 0.85);
+            filter: drop-shadow(0 4px 12px rgba(14, 165, 233, 0.12));
+        }
+        .cloud-1 { top: 12%; width: 320px; animation: driftCloudSlow 38s linear infinite; }
+        .cloud-2 { top: 42%; width: 240px; opacity: 0.7; animation: driftCloudFast 26s linear infinite; animation-delay: -9s; }
+        .cloud-3 { bottom: 14%; width: 380px; opacity: 0.8; animation: driftCloudSlow 46s linear infinite; animation-delay: -20s; }
+
+        .sky-airliner-silhouette {
+            position: absolute;
+            top: 24%;
+            left: 0;
+            width: 90px;
+            color: #0284c7;
+            animation: commercialFlyby 22s linear infinite;
+        }
+
+        /* Lapisan Atmosfer Militer TNI AU (Grid Radar & Sapuan Conic) */
+        .atmosphere-military {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0;
+            visibility: hidden;
+            background-image: 
+                linear-gradient(to right, rgba(220, 38, 38, 0.1) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(220, 38, 38, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .radar-circle {
+            position: absolute;
+            top: -90px;
+            right: -90px;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .radar-circle::before {
+            content: "";
+            width: 66%;
+            height: 66%;
+            border-radius: 50%;
+            border: 1px solid rgba(239, 68, 68, 0.22);
+        }
+        .radar-circle::after {
+            content: "";
+            position: absolute;
+            width: 33%;
+            height: 33%;
+            border-radius: 50%;
+            border: 1px solid rgba(239, 68, 68, 0.22);
+        }
+        .radar-sweep {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: conic-gradient(from 0deg, rgba(220, 38, 38, 0.35) 0deg, transparent 75deg);
+            animation: radarSweep 5s linear infinite;
+        }
+        .hud-scanline {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.5), transparent);
+            animation: scanlineMove 4.5s linear infinite;
+        }
+
+        /* Tampilkan atmosfer yang sesuai dengan tab aktif */
+        #tab-kenzo:checked ~ .app-wrapper .atmosphere-commercial {
+            opacity: 0;
+            visibility: hidden;
+        }
+        #tab-kenzo:checked ~ .app-wrapper .atmosphere-military {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* =====================================================================
+           4. NAVBAR & TOMBOL TAB INTERAKTIF (LABEL)
+           ===================================================================== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+            background: rgba(255, 255, 255, 0.88);
+            border-bottom: 1px solid rgba(186, 230, 253, 0.9);
+            box-shadow: 0 4px 20px rgba(2, 132, 199, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper .navbar {
+            background: rgba(10, 10, 10, 0.92);
+            border-bottom: 1px solid rgba(220, 38, 38, 0.5);
+            box-shadow: 0 4px 24px rgba(220, 38, 38, 0.15);
+        }
+
+        .nav-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .school-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #0284c7;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+            transition: background 0.4s ease;
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper .brand-badge {
+            background: #dc2626;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        .school-name {
+            display: block;
+            font-weight: 800;
+            font-size: 0.92rem;
+            letter-spacing: 0.3px;
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper .school-name {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .school-sub {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #0369a1;
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper .school-sub {
+            color: #f87171;
+        }
+
+        /* Kelompok Tombol Tab Label */
+        .tab-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: rgba(241, 245, 249, 0.9);
+            padding: 6px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper .tab-controls {
+            background: #171717;
+            border-color: #262626;
+        }
+
+        .tab-label {
+            padding: 9px 15px;
+            border-radius: 11px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+            color: #475569;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-label:hover {
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper .tab-label {
+            color: #a3a3a3;
+        }
+        #tab-kenzo:checked ~ .app-wrapper .tab-label:hover {
+            color: #ffffff;
+            background: #262626;
+        }
+
+        /* Status Aktif Masing-Masing Tab via :checked */
+        #tab-cornelius:checked ~ .app-wrapper label[for="tab-cornelius"] {
+            background: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper label[for="tab-kenzo"] {
+            background: #dc2626;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.45);
+        }
+
+        #tab-compare:checked ~ .app-wrapper label[for="tab-compare"] {
+            background: #0f172a;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        /* =====================================================================
+           5. KONTEN UTAMA & VISIBILITAS PANEL TAB
+           ===================================================================== */
+        .main-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1120px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 36px 20px 60px;
+            flex: 1;
+        }
+
+        .tab-panel {
+            display: none;
+            animation: fadeSlideUp 0.45s ease forwards;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #tab-cornelius:checked ~ .app-wrapper #panel-cornelius,
+        #tab-kenzo:checked ~ .app-wrapper #panel-kenzo,
+        #tab-compare:checked ~ .app-wrapper #panel-compare {
+            display: block;
+        }
+
+        /* =====================================================================
+           6. DESAIN KARTU PROFIL 1: CORNELIUS (BOARDING PASS PESAWAT KOMERSIAL)
+           ===================================================================== */
+        .boarding-card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 26px;
+            border: 1px solid #bae6fd;
+            box-shadow: 0 20px 45px rgba(3, 105, 161, 0.12);
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .boarding-header {
+            background: linear-gradient(90deg, #0369a1 0%, #0284c7 55%, #2563eb 100%);
+            color: #ffffff;
+            padding: 16px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .boarding-tag {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+
+        .boarding-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(15, 23, 42, 0.28);
+            padding: 5px 14px;
+            border-radius: 999px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.95fr;
+            gap: 32px;
+            padding: 32px;
+            align-items: center;
+        }
+
+        .pill-badge-sky {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 14px;
+        }
+
+        .dot-pulse-sky {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #0284c7;
+            animation: pulseBlink 1.5s infinite;
+        }
+
+        .profile-title-sky {
+            font-size: 2.35rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.18;
+            margin-bottom: 12px;
+        }
+
+        .profile-desc-sky {
+            color: #475569;
+            font-size: 1rem;
+            line-height: 1.65;
+            margin-bottom: 22px;
+        }
+
+        .data-box-sky {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 18px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+        }
+
+        .data-label {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 3px;
+        }
+
+        .data-value-sky {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 0.95rem;
+        }
+
+        .data-highlight-sky {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            color: #0284c7;
+            font-size: 1.05rem;
+        }
+
+        .hobby-heading {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #64748b;
+            letter-spacing: 0.8px;
+            margin-bottom: 10px;
+        }
+
+        .hobby-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .hobby-chip-sky-primary {
+            background: #0284c7;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+        }
+
+        .hobby-chip-sky {
+            background: #e0f2fe;
+            color: #0c4a6e;
+            border: 1px solid #bae6fd;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Bingkai Foto Pesawat Komersial & Barcode */
+        .media-frame-sky {
+            background: linear-gradient(180deg, #38bdf8, #0369a1);
+            padding: 4px;
+            border-radius: 20px;
+            box-shadow: 0 14px 30px rgba(2, 132, 199, 0.22);
+        }
+
+        .media-inner-sky {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            background: #0c4a6e;
+        }
+
+        .media-inner-sky img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .media-inner-sky:hover img {
+            transform: scale(1.06);
+        }
+
+        .media-caption-sky {
+            position: absolute;
+            inset: auto 0 0 0;
+            background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.4), transparent);
+            padding: 16px;
+            color: #ffffff;
+        }
+
+        .barcode-strip {
+            margin-top: 14px;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Barcode CSS Murni menggunakan repeating-linear-gradient */
+        .css-barcode {
+            width: 130px;
+            height: 30px;
+            background: repeating-linear-gradient(
+                90deg,
+                #0f172a 0px, #0f172a 2px,
+                transparent 2px, transparent 5px,
+                #0f172a 5px, #0f172a 9px,
+                transparent 9px, transparent 11px,
+                #0f172a 11px, #0f172a 12px,
+                transparent 12px, transparent 16px
+            );
+        }
+
+        /* =====================================================================
+           7. DESAIN KARTU PROFIL 2: KENZO (TACTICAL BRIEFING JET TEMPUR TNI AU)
+           ===================================================================== */
+        .tactical-card {
+            background: rgba(18, 18, 20, 0.96);
+            border-radius: 26px;
+            border: 2px solid rgba(220, 38, 38, 0.65);
+            box-shadow: 0 24px 55px rgba(220, 38, 38, 0.22);
+            overflow: hidden;
+            margin-bottom: 28px;
+            color: #ffffff;
+        }
+
+        /* Strip Bendera Merah Putih di Bagian Atas Kartu */
+        .merah-putih-bar {
+            height: 7px;
+            width: 100%;
+            background: linear-gradient(90deg, #dc2626 0%, #dc2626 50%, #ffffff 50%, #ffffff 100%);
+        }
+
+        .tactical-header {
+            background: #09090b;
+            padding: 16px 28px;
+            border-bottom: 1px solid rgba(220, 38, 38, 0.45);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        /* Lencana Roundel TNI AU (Segi Lima Merah Putih) dibuat dengan CSS */
+        .tni-roundel {
+            width: 26px;
+            height: 26px;
+            background: #dc2626;
+            border: 2px solid #ffffff;
+            clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .tni-roundel::after {
+            content: "";
+            width: 10px;
+            height: 10px;
+            background: #ffffff;
+            clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+        }
+
+        .tactical-squadron-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: #ef4444;
+        }
+
+        .tactical-callsign {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #fca5a5;
+            background: rgba(220, 38, 38, 0.2);
+            border: 1px solid #dc2626;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        .pill-badge-red {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 8px;
+            background: #dc2626;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+        }
+
+        .dot-pulse-white {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ffffff;
+            animation: pulseBlink 1.2s infinite;
+        }
+
+        .profile-title-red {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.35rem;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            line-height: 1.18;
+            margin-bottom: 12px;
+        }
+
+        .profile-desc-red {
+            color: #d4d4d8;
+            font-size: 1rem;
+            line-height: 1.65;
+            margin-bottom: 22px;
+        }
+
+        .data-box-red {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            background: #09090b;
+            border: 1px solid #27272a;
+            border-left: 4px solid #dc2626;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 22px;
+        }
+
+        .data-value-red {
+            font-weight: 700;
+            color: #ffffff;
+            font-size: 0.95rem;
+        }
+
+        .data-highlight-red {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            color: #ef4444;
+            font-size: 1.05rem;
+        }
+
+        .hobby-chip-red-primary {
+            background: #dc2626;
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+        }
+
+        .hobby-chip-white {
+            background: #ffffff;
+            color: #09090b;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .hobby-chip-dark {
+            background: #27272a;
+            color: #f4f4f5;
+            border: 1px solid #3f3f46;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Bingkai Foto Jet Tempur dengan Crosshair HUD */
+        .media-frame-red {
+            background: linear-gradient(135deg, #dc2626 0%, #27272a 50%, #ffffff 100%);
+            padding: 4px;
+            border-radius: 20px;
+            box-shadow: 0 16px 35px rgba(220, 38, 38, 0.25);
+        }
+
+        .media-inner-red {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            background: #09090b;
+        }
+
+        .media-inner-red img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .media-inner-red:hover img {
+            transform: scale(1.06);
+        }
+
+        .hud-overlay {
+            position: absolute;
+            inset: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            pointer-events: none;
+        }
+
+        .hud-crosshair {
+            align-self: center;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 1px dashed rgba(239, 68, 68, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hud-crosshair::after {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+
+        .status-strip-red {
+            margin-top: 14px;
+            background: #09090b;
+            border: 1px solid rgba(220, 38, 38, 0.45);
+            border-radius: 14px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+        }
+
+        /* =====================================================================
+           8. KARTU WAWASAN (3 KOLOM DI BAWAH PROFIL)
+           ===================================================================== */
+        .info-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .info-card-sky {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #bae6fd;
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(2, 132, 199, 0.08);
+            transition: transform 0.3s ease;
+        }
+        .info-card-sky:hover {
+            transform: translateY(-5px);
+        }
+
+        .info-card-red {
+            background: rgba(24, 24, 27, 0.92);
+            border: 1px solid rgba(220, 38, 38, 0.4);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            transition: transform 0.3s ease;
+        }
+        .info-card-red:hover {
+            transform: translateY(-5px);
+            border-color: #ef4444;
+        }
+
+        .icon-box-sky {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #e0f2fe;
+            color: #0284c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+        }
+
+        .icon-box-red {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #dc2626;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 14px;
+        }
+
+        /* =====================================================================
+           9. TAB 3: TAMPILAN PERBANDINGAN BERDAMPINGAN (SPLIT VIEW)
+           ===================================================================== */
+        .compare-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .compare-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .compare-card-sky {
+            background: #ffffff;
+            border: 2px solid #38bdf8;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(2, 132, 199, 0.12);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .compare-card-red {
+            background: #121214;
+            color: #ffffff;
+            border: 2px solid #dc2626;
+            border-radius: 24px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(220, 38, 38, 0.18);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .compare-btn-sky {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #0284c7;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+        .compare-btn-sky:hover {
+            background: #0369a1;
+        }
+
+        .compare-btn-red {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            padding: 12px;
+            border-radius: 12px;
+            background: #dc2626;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+        .compare-btn-red:hover {
+            background: #b91c1c;
+        }
+
+        .table-card {
+            background: #ffffff;
+            border-radius: 24px;
+            border: 1px solid #cbd5e1;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px 22px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: #f8fafc;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* =====================================================================
+           10. FOOTER & RESPONSIVE DESIGN (MOBILE & TABLET)
+           ===================================================================== */
+        .footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.75);
+            border-top: 1px solid #bae6fd;
+            color: #475569;
+            transition: all 0.4s ease;
+        }
+
+        #tab-kenzo:checked ~ .app-wrapper .footer {
+            background: rgba(10, 10, 10, 0.9);
+            border-top: 1px solid rgba(220, 38, 38, 0.35);
+            color: #a3a3a3;
+        }
+
+        @media (max-width: 900px) {
+            .profile-grid,
+            .compare-split {
+                grid-template-columns: 1fr;
+            }
+            .info-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .profile-grid {
+                padding: 22px;
+            }
+            .profile-title-sky,
+            .profile-title-red {
+                font-size: 1.75rem;
+            }
+            .data-box-sky,
+            .data-box-red {
+                grid-template-columns: 1fr;
+            }
+            .nav-inner {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =====================================================================
+         KONTROL RADIO BUTTON MURNI CSS (TANPA JAVASCRIPT)
+         ===================================================================== -->
+    <input type="radio" name="aviation-profile" id="tab-cornelius" class="tab-radio" checked>
+    <input type="radio" name="aviation-profile" id="tab-kenzo" class="tab-radio">
+    <input type="radio" name="aviation-profile" id="tab-compare" class="tab-radio">
+
+    <div class="app-wrapper">
+
+        <!-- =================================================================
+             ATMOSFER 1: LANGIT BIRU & AWAN BERGERAK (TEMA CORNELIUS)
+             ================================================================= -->
+        <div class="atmosphere-commercial" aria-hidden="true">
+            <!-- Awan 1 -->
+            <svg class="cloud-svg cloud-1" viewBox="0 0 240 80" fill="currentColor">
+                <path d="M45 70h150c20 0 35-14 35-32 0-16-12-30-28-32C195 2 182 0 168 0c-22 0-41 11-50 28-6-3-13-5-21-5-22 0-40 16-43 37-13 2-24 12-24 25 0 14 11 25 25 25z" transform="translate(0,-15)"/>
+            </svg>
+            <!-- Awan 2 -->
+            <svg class="cloud-svg cloud-2" viewBox="0 0 240 80" fill="currentColor">
+                <path d="M45 70h150c20 0 35-14 35-32 0-16-12-30-28-32C195 2 182 0 168 0c-22 0-41 11-50 28-6-3-13-5-21-5-22 0-40 16-43 37-13 2-24 12-24 25 0 14 11 25 25 25z" transform="translate(0,-15)"/>
+            </svg>
+            <!-- Awan 3 -->
+            <svg class="cloud-svg cloud-3" viewBox="0 0 240 80" fill="currentColor">
+                <path d="M45 70h150c20 0 35-14 35-32 0-16-12-30-28-32C195 2 182 0 168 0c-22 0-41 11-50 28-6-3-13-5-21-5-22 0-40 16-43 37-13 2-24 12-24 25 0 14 11 25 25 25z" transform="translate(0,-15)"/>
+            </svg>
+            <!-- Siluet Pesawat Komersial Melintas di Langit -->
+            <svg class="sky-airliner-silhouette" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" transform="rotate(90 12 12)"/>
+            </svg>
+        </div>
+
+        <!-- =================================================================
+             ATMOSFER 2: HUD KOKPIT & RADAR MILITER TNI AU (TEMA KENZO)
+             ================================================================= -->
+        <div class="atmosphere-military" aria-hidden="true">
+            <div class="hud-scanline"></div>
+            <div class="radar-circle">
+                <div class="radar-sweep"></div>
+            </div>
+        </div>
+
+        <!-- =================================================================
+             NAVIGASI UTAMA & TAB SWITCHER (LABEL UNTUK RADIO INPUT)
+             ================================================================= -->
+        <header class="navbar">
+            <div class="nav-inner">
+                <div class="school-brand">
+                    <div class="brand-badge">✈️</div>
+                    <div>
+                        <span class="school-name">SMPK MATERDEI PAMULANG</span>
+                        <span class="school-sub">KELAS 8E • PURE HTML & CSS AVIATION PROFILE</span>
+                    </div>
+                </div>
+
+                <nav class="tab-controls" aria-label="Pilih Profil Siswa">
+                    <label for="tab-cornelius" class="tab-label">
+                        <span>✈️</span>
+                        <span>Cornelius (8E/06)</span>
+                    </label>
+                    <label for="tab-kenzo" class="tab-label">
+                        <span>🚀</span>
+                        <span>Kenzo (8E/17)</span>
+                    </label>
+                    <label for="tab-compare" class="tab-label">
+                        <span>⚖️</span>
+                        <span>Bandingkan</span>
+                    </label>
+                </nav>
+            </div>
+        </header>
+
+        <!-- =================================================================
+             KONTEN UTAMA
+             ================================================================= -->
+        <main class="main-container">
+
+            <!-- =============================================================
+                 TAB 1: PROFIL CORNELIUS UTOMO PUTRA LELEWA (PESAWAT KOMERSIAL)
+                 ============================================================= -->
+            <section id="panel-cornelius" class="tab-panel">
+                
+                <div class="boarding-card">
+                    <div class="boarding-header">
+                        <span class="boarding-tag">BOARDING PASS • COMMERCIAL AIRWAYS</span>
+                        <span class="boarding-status">FLIGHT CRN-8E06 • CRUISING 38,000 FT 🛫</span>
+                    </div>
+
+                    <div class="profile-grid">
+                        <!-- Kolom Biodata Cornelius -->
+                        <div>
+                            <div class="pill-badge-sky">
+                                <span class="dot-pulse-sky"></span>
+                                <span>Commercial Aviation & Plane Spotter</span>
+                            </div>
+
+                            <h1 class="profile-title-sky">
+                                Cornelius Utomo Putra Lelewa
+                            </h1>
+
+                            <p class="profile-desc-sky">
+                                Halo semuanya! Perkenalkan, saya Cornelius dari <strong>SMPK Materdei Pamulang</strong>. Saya sangat mengagumi dunia penerbangan komersial, pesawat berbadan lebar jarak jauh, dan seru-seruan berburu foto pesawat (<em>plane spotting</em>) di sekitar bandara.
+                            </p>
+
+                            <div class="data-box-sky">
+                                <div>
+                                    <span class="data-label">NAMA LENGKAP</span>
+                                    <span class="data-value-sky">Cornelius U. P. Lelewa</span>
+                                </div>
+                                <div>
+                                    <span class="data-label">KELAS / NO. ABSEN</span>
+                                    <span class="data-highlight-sky">8E / 06</span>
+                                </div>
+                                <div>
+                                    <span class="data-label">SEKOLAH</span>
+                                    <span class="data-value-sky">SMPK Materdei Pamulang</span>
+                                </div>
+                            </div>
+
+                            <div class="hobby-heading">HOBI & AKTIVITAS FAVORIT:</div>
+                            <div class="hobby-list">
+                                <span class="hobby-chip-sky-primary">🎣 Mancing</span>
+                                <span class="hobby-chip-sky">📸 Plane Spotting</span>
+                                <span class="hobby-chip-sky">🎮 Main & Nongkrong</span>
+                                <span class="hobby-chip-sky">✈️ Rute Penerbangan Sipil</span>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Foto Pesawat Komersial & Barcode -->
+                        <div>
+                            <div class="media-frame-sky">
+                                <div class="media-inner-sky">
+                                    <img 
+                                        src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80" 
+                                        alt="Pesawat Komersial Terbang di Atas Awan Biru"
+                                    >
+                                    <div class="media-caption-sky">
+                                        <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #7dd3fc; font-weight: 700;">
+                                            <span>BOEING 777 / AIRBUS A350</span>
+                                            <span>MACH 0.85</span>
+                                        </div>
+                                        <p style="font-size: 0.74rem; color: #e2e8f0; margin-top: 4px;">
+                                            Spotting Favorit: Perimeter Bandara Soekarno-Hatta (CGK)
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="barcode-strip">
+                                <div>
+                                    <span class="data-label">GATE / SEAT</span>
+                                    <span style="font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.88rem; color: #0f172a;">G08 • SEAT 06A</span>
+                                </div>
+                                <div class="css-barcode" aria-hidden="true"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Wawasan Dunia Pesawat Komersial -->
+                <div class="info-grid-3">
+                    <article class="info-card-sky">
+                        <div class="icon-box-sky">📸</div>
+                        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Serunya Plane Spotting</h3>
+                        <p style="font-size: 0.88rem; color: #475569; line-height: 1.6;">
+                            Mengamati jenis pesawat, mencatat nomor registrasi maskapai (seperti <strong>PK-GIA</strong>), dan memotret momen <em>takeoff</em> maupun <em>landing</em> dengan latar langit biru.
+                        </p>
+                    </article>
+
+                    <article class="info-card-sky">
+                        <div class="icon-box-sky">🛫</div>
+                        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Pesawat Wide-Body</h3>
+                        <p style="font-size: 0.88rem; color: #475569; line-height: 1.6;">
+                            Pesawat berbadan lebar seperti <strong>Boeing 777-300ER</strong> dan <strong>Airbus A350</strong> memiliki mesin turbofan raksasa yang sanggup menempuh penerbangan non-stop antar benua.
+                        </p>
+                    </article>
+
+                    <article class="info-card-sky">
+                        <div class="icon-box-sky">🎣</div>
+                        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin-bottom: 8px;">Mancing & Kesabaran</h3>
+                        <p style="font-size: 0.88rem; color: #475569; line-height: 1.6;">
+                            Sama seperti menunggu ikan menyambar umpan saat <strong>mancing</strong>, <em>plane spotting</em> juga melatih kesabaran untuk mendapatkan sudut foto pesawat terbaik!
+                        </p>
+                    </article>
+                </div>
+
+            </section>
+
+            <!-- =============================================================
+                 TAB 2: PROFIL KENZO BAYCHO (JET TEMPUR TNI ANGKATAN UDARA)
+                 ============================================================= -->
+            <section id="panel-kenzo" class="tab-panel">
+                
+                <div class="tactical-card">
+                    <!-- Strip Merah Putih Identik TNI AU -->
+                    <div class="merah-putih-bar"></div>
+
+                    <div class="tactical-header">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span class="tni-roundel" aria-hidden="true"></span>
+                            <span class="tactical-squadron-title">TNI ANGKATAN UDARA • SQUADRON BRIEFING</span>
+                        </div>
+                        <span class="tactical-callsign">CALLSIGN: KNZ-8E17 // LOCKED ON</span>
+                    </div>
+
+                    <div class="profile-grid">
+                        <!-- Kolom Biodata Kenzo -->
+                        <div>
+                            <div class="pill-badge-red">
+                                <span class="dot-pulse-white"></span>
+                                <span>Fighter Jet & Military Aviation</span>
+                            </div>
+
+                            <h1 class="profile-title-red">
+                                Kenzo Baycho
+                            </h1>
+
+                            <p class="profile-desc-red">
+                                Siap menjaga kedaulatan dirgantara! Saya Kenzo dari <strong style="color: #ffffff; border-bottom: 2px solid #dc2626;">SMPK Materdei Pamulang</strong>. Saya sangat mengagumi ketangguhan prajurit TNI Angkatan Udara, kecepatan jet tempur supersonik, serta strategi pertahanan militer Indonesia.
+                            </p>
+
+                            <div class="data-box-red">
+                                <div>
+                                    <span class="data-label" style="color: #a1a1aa;">NAMA KADET</span>
+                                    <span class="data-value-red">Kenzo Baycho</span>
+                                </div>
+                                <div>
+                                    <span class="data-label" style="color: #a1a1aa;">KELAS / NO. ABSEN</span>
+                                    <span class="data-highlight-red">8E / 17</span>
+                                </div>
+                                <div>
+                                    <span class="data-label" style="color: #a1a1aa;">SEKOLAH</span>
+                                    <span class="data-value-red">SMPK Materdei Pamulang</span>
+                                </div>
+                            </div>
+
+                            <div class="hobby-heading" style="color: #f87171;">MISI & HOBI UTAMA:</div>
+                            <div class="hobby-list">
+                                <span class="hobby-chip-red-primary">🏸 Bultang (Bulutangkis)</span>
+                                <span class="hobby-chip-white">🎮 Main & Mabar</span>
+                                <span class="hobby-chip-dark">🚀 Jet Tempur Supersonik</span>
+                                <span class="hobby-chip-dark">🎖️ Dunia Kemiliteran TNI</span>
+                            </div>
+                        </div>
+
+                        <!-- Kolom Foto Jet Tempur & HUD Kokpit -->
+                        <div>
+                            <div class="media-frame-red">
+                                <div class="media-inner-red">
+                                    <img 
+                                        src="https://images.unsplash.com/photo-1540962351504-03099e0a754b?auto=format&fit=crop&w=900&q=80" 
+                                        alt="Pesawat Jet Tempur Supersonik"
+                                    >
+                                    <div class="hud-overlay">
+                                        <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #f87171; font-weight: 700;">
+                                            <span>HUD // TARGET LOCK</span>
+                                            <span style="background: #dc2626; color: #fff; padding: 2px 6px; border-radius: 4px;">MACH 2.0+</span>
+                                        </div>
+
+                                        <div class="hud-crosshair"></div>
+
+                                        <div style="background: rgba(9, 9, 11, 0.85); padding: 8px 12px; border-radius: 8px; border-left: 3px solid #dc2626;">
+                                            <div style="font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 800; color: #ffffff;">
+                                                F-16 FIGHTING FALCON / T-50i
+                                            </div>
+                                            <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #d4d4d8;">
+                                                Semboyan TNI AU: Swa Bhuwana Paksa
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="status-strip-red">
+                                <div>
+                                    <span class="data-label" style="color: #a1a1aa;">SISTEM AVIONIK</span>
+                                    <span style="font-weight: 700; color: #ffffff;">AESA RADAR • ACTIVE</span>
+                                </div>
+                                <span style="background: #dc2626; color: #ffffff; padding: 4px 10px; border-radius: 6px; font-weight: 800;">
+                                    SIAGA 1
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Kartu Wawasan Jet Tempur & TNI AU -->
+                <div class="info-grid-3">
+                    <article class="info-card-red">
+                        <div class="icon-box-red">🚀</div>
+                        <h3 style="font-family: 'Orbitron', sans-serif; font-size: 0.95rem; font-weight: 800; color: #ffffff; margin-bottom: 8px;">KECEPATAN SUPERSONIK</h3>
+                        <p style="font-size: 0.88rem; color: #d4d4d8; line-height: 1.6;">
+                            Jet tempur TNI AU seperti <strong>F-16</strong> dan <strong>Sukhoi Su-27/30</strong> dilengkapi mesin <em>afterburner</em> yang sanggup menembus kecepatan suara hingga lebih dari 2.400 km/jam!
+                        </p>
+                    </article>
+
+                    <article class="info-card-red">
+                        <div class="icon-box-red" style="background: #ffffff; color: #09090b;">🛡️</div>
+                        <h3 style="font-family: 'Orbitron', sans-serif; font-size: 0.95rem; font-weight: 800; color: #ffffff; margin-bottom: 8px;">SWA BHUWANA PAKSA</h3>
+                        <p style="font-size: 0.88rem; color: #d4d4d8; line-height: 1.6;">
+                            Semboyan TNI Angkatan Udara yang berarti <strong>"Sayap Tanah Air"</strong>—simbol kekuatan udara pengawal kedaulatan NKRI dari Sabang sampai Merauke.
+                        </p>
+                    </article>
+
+                    <article class="info-card-red">
+                        <div class="icon-box-red">🏸</div>
+                        <h3 style="font-family: 'Orbitron', sans-serif; font-size: 0.95rem; font-weight: 800; color: #ffffff; margin-bottom: 8px;">REFLEKS KILAT BULTANG</h3>
+                        <p style="font-size: 0.88rem; color: #d4d4d8; line-height: 1.6;">
+                            Seperti pilot tempur yang butuh reaksi super cepat di udara, hobi <strong>bulutangkis (bultang)</strong> melatih kelincahan kaki, stamina, dan ketepatan smash!
+                        </p>
+                    </article>
+                </div>
+
+            </section>
+
+            <!-- =============================================================
+                 TAB 3: BANDINGKAN KEDUANYA (SPLIT VIEW & TABEL TEKNIS)
+                 ============================================================= -->
+            <section id="panel-compare" class="tab-panel">
+                
+                <div class="compare-header">
+                    <span style="display: inline-block; padding: 5px 14px; border-radius: 999px; background: #0f172a; color: #fff; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; margin-bottom: 10px;">
+                        KELAS 8E • SMPK MATERDEI PAMULANG
+                    </span>
+                    <h2 style="font-size: 2rem; font-weight: 800; color: #0f172a;">
+                        Dua Sisi Dunia Penerbangan
+                    </h2>
+                    <p style="color: #475569; max-width: 600px; margin: 8px auto 0; font-size: 0.95rem;">
+                        Kolaborasi perkenalan antara <strong>Cornelius</strong> (Penerbangan Komersial) dan <strong>Kenzo</strong> (Jet Tempur TNI AU).
+                    </p>
+                </div>
+
+                <!-- Kartu Berdampingan -->
+                <div class="compare-split">
+                    <!-- Ringkasan Cornelius -->
+                    <div class="compare-card-sky">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="background: #e0f2fe; color: #0369a1; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 8px;">ABSEN 06 • COMMERCIAL</span>
+                                <span style="font-size: 1.5rem;">✈️</span>
+                            </div>
+                            <h3 style="font-size: 1.45rem; font-weight: 800; color: #0f172a;">Cornelius Utomo Putra Lelewa</h3>
+                            <p style="font-size: 0.85rem; font-weight: 700; color: #0284c7; margin-top: 4px;">Kelas 8E • SMPK Materdei Pamulang</p>
+                            <p style="font-size: 0.9rem; color: #475569; margin-top: 14px; line-height: 1.6;">
+                                Fokus pada pesawat penumpang jarak jauh, kenyamanan kabin, dan fotografi <em>plane spotting</em>.
+                            </p>
+                            <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;">
+                                <span class="data-label">HOBI:</span>
+                                <div class="hobby-list" style="margin-top: 6px;">
+                                    <span class="hobby-chip-sky">🎣 Mancing</span>
+                                    <span class="hobby-chip-sky">📸 Spotting</span>
+                                    <span class="hobby-chip-sky">🎮 Main</span>
+                                </div>
+                            </div>
+                        </div>
+                        <label for="tab-cornelius" class="compare-btn-sky">Buka Profil Lengkap Cornelius →</label>
+                    </div>
+
+                    <!-- Ringkasan Kenzo -->
+                    <div class="compare-card-red">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                <span style="background: #dc2626; color: #ffffff; font-family: 'Orbitron', sans-serif; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 8px;">ABSEN 17 • TNI AU JET</span>
+                                <span style="font-size: 1.5rem;">🚀</span>
+                            </div>
+                            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 1.45rem; font-weight: 800; color: #ffffff;">Kenzo Baycho</h3>
+                            <p style="font-size: 0.85rem; font-weight: 700; color: #f87171; margin-top: 4px;">Kelas 8E • SMPK Materdei Pamulang</p>
+                            <p style="font-size: 0.9rem; color: #d4d4d8; margin-top: 14px; line-height: 1.6;">
+                                Fokus pada kecepatan supersonik, kelincahan manuver tempur, dan kekuatan udara TNI Angkatan Udara.
+                            </p>
+                            <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid #27272a;">
+                                <span class="data-label" style="color: #a1a1aa;">HOBI:</span>
+                                <div class="hobby-list" style="margin-top: 6px;">
+                                    <span class="hobby-chip-red-primary" style="padding: 6px 12px; font-size: 0.8rem;">🏸 Bultang</span>
+                                    <span class="hobby-chip-dark" style="padding: 6px 12px; font-size: 0.8rem;">🎮 Main</span>
+                                    <span class="hobby-chip-dark" style="padding: 6px 12px; font-size: 0.8rem;">🎖️ Militer</span>
+                                </div>
+                            </div>
+                        </div>
+                        <label for="tab-kenzo" class="compare-btn-red">Buka Profil Lengkap Kenzo →</label>
+                    </div>
+                </div>
+
+                <!-- Tabel Perbandingan Teknis -->
+                <div class="table-card">
+                    <div style="background: #0f172a; color: #ffffff; padding: 16px 22px; font-weight: 800;">
+                        Perbandingan Pesawat Komersial vs Jet Tempur TNI AU
+                    </div>
+                    <div class="table-scroll">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Aspek</th>
+                                    <th style="color: #0284c7;">✈️ Pesawat Komersial (Cornelius)</th>
+                                    <th style="color: #dc2626;">🚀 Jet Tempur TNI AU (Kenzo)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="font-weight: 700;">Misi Utama</td>
+                                    <td>Mengangkut ratusan penumpang & kargo dengan aman dan efisien.</td>
+                                    <td>Pertahanan udara, pencegatan supersonik, dan menjaga kedaulatan NKRI.</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700;">Kecepatan</td>
+                                    <td style="font-family: 'JetBrains Mono', monospace; color: #0284c7; font-weight: 700;">± Mach 0.85 (900 km/jam)</td>
+                                    <td style="font-family: 'JetBrains Mono', monospace; color: #dc2626; font-weight: 700;">Mach 1.8 – Mach 2.2 (2.400+ km/jam)</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 700;">Warna Identik</td>
+                                    <td>Biru Langit, Putih Bersih, dan Biru Tua Maskapai.</td>
+                                    <td>Hitam Taktis, Merah Berani, Putih Tegas & Kamuflase Udara.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- =================================================================
+             FOOTER
+             ================================================================= -->
+        <footer class="footer">
+            Dibuat 100% dengan HTML & CSS Murni oleh <strong>Cornelius (8E/06) & Kenzo (8E/17)</strong> • SMPK Materdei Pamulang
+        </footer>
+
+    </div>
+
+</body>
+</html>
